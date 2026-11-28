@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Rider: indoor cycling for macOS</title>
+<meta name="description" content="Open Rider is a native macOS app for indoor cycling: ride a 3D world or your own GPX routes on a Bluetooth smart trainer, with structured workouts, virtual shifting, Strava upload, Garmin FIT export and iPhone and Apple Watch companions. Everything stays on your Mac.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f0e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101814" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://markkampstra.github.io/open-rider-site/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Open Rider">
+<meta property="og:title" content="Open Rider: indoor cycling for macOS">
+<meta property="og:description" content="Ride a 3D world or your own GPX routes on a smart trainer. Workouts, virtual shifting, Strava and Garmin export, iPhone and Apple Watch companions. No account, no cloud.">
+<meta property="og:url" content="https://markkampstra.github.io/open-rider-site/">
+<meta property="og:image" content="https://markkampstra.github.io/open-rider-site/img/hero-chase-view.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="952">
+<meta property="og:image:alt" content="A rider on a country road in Open Rider, with the ride HUD">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" as="image" href="img/hero-chase-view.jpg" imagesrcset="img/thumb/hero-chase-view.jpg 800w, img/hero-chase-view.jpg 1600w" imagesizes="(min-width: 1180px) 1120px, 100vw">
+<style>
+:root {
+  --bg: #f5f0e6;
+  --bg-2: #ebe4d6;
+  --card: #fffdf8;
+  --ink: #18221d;
+  --ink-2: #4a5550;
+  --line: #d8cfbf;
+  --accent: #b4561a;        /* dusk orange, text-safe on --bg */
+  --accent-fill: #ef9a4f;   /* the icon's sky */
+  --accent-ink: #1b140e;
+  --slate: #3f5b74;
+  --green: #1f3a2c;
+  --focus: #1f6fd1;
+  --shadow: 0 1px 2px rgb(24 34 29 / .08), 0 8px 28px rgb(24 34 29 / .10);
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --wrap: 1120px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101814;
+    --bg-2: #16211b;
+    --card: #1a2620;
+    --ink: #ece6da;
+    --ink-2: #aab3ad;
+    --line: #2c3a33;
+    --accent: #f2a65a;
+    --accent-fill: #f2a65a;
+    --accent-ink: #1b140e;
+    --slate: #9db6cc;
+    --green: #9fd3b4;
+    --focus: #7cb8ff;
+    --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 10px 30px rgb(0 0 0 / .35);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.6 var(--sans);
+  text-rendering: optimizeLegibility;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 16px; }
+@media (min-width: 720px) { .wrap { padding: 0 28px; } }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--card); color: var(--ink); padding: 8px 14px; border-radius: 6px; z-index: 10; }
+.skip:focus { left: 16px; }
+
+/* Header */
+header.top { border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; gap: 18px; min-height: 64px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font: 650 18px/1 var(--display); color: var(--ink); text-decoration: none; letter-spacing: -.01em; }
+.brand img { width: 30px; height: 30px; border-radius: 7px; }
+nav.main { margin-left: auto; display: flex; gap: 4px 18px; flex-wrap: wrap; font-size: 15px; }
+nav.main a { color: var(--ink-2); text-decoration: none; padding: 6px 0; }
+nav.main a:hover { color: var(--ink); }
+@media (max-width: 640px) { nav.main { display: none; } }
+
+/* Labels like the app's HUD */
+.label { font: 600 12px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.label b { color: var(--accent); font-weight: 600; }
+
+/* Hero */
+.hero { padding-top: 56px; padding-bottom: 28px; }
+.hero h1 { font: 700 clamp(36px, 6.4vw, 66px)/1.02 var(--display); letter-spacing: -.035em; margin: 14px 0 18px; max-width: 14ch; }
+.hero p.lede { font-size: clamp(18px, 2.1vw, 21px); color: var(--ink-2); max-width: 40em; margin: 0 0 26px; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; background: var(--accent-fill); color: var(--accent-ink); font: 650 17px/1 var(--sans); padding: 15px 22px; border-radius: 10px; text-decoration: none; box-shadow: var(--shadow); }
+.btn:hover { filter: brightness(1.04); text-decoration: none; }
+.btn svg { width: 18px; height: 18px; }
+.btn-quiet { color: var(--ink); font-weight: 600; text-decoration: none; padding: 12px 4px; }
+.btn-quiet:hover { text-decoration: underline; }
+.req { font-size: 14px; color: var(--ink-2); margin: 14px 0 0; }
+.notice { font-size: 14px; color: var(--ink-2); border-left: 3px solid var(--accent-fill); padding: 2px 0 2px 12px; margin: 14px 0 0; max-width: 46em; }
+.shot-hero { margin: 40px 0 0; border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); background: #2b3a33; aspect-ratio: 1600 / 952; }
+
+/* The elevation profile divider: the signature mark */
+.profile { display: block; width: 100%; height: 56px; margin: 0; }
+
+/* Head-unit strip */
+.unit { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 8px 0 0; }
+@media (min-width: 760px) { .unit { grid-template-columns: repeat(4, 1fr); } }
+.unit div { background: var(--card); padding: 16px 18px; }
+.unit .v { font: 600 clamp(26px, 3.4vw, 34px)/1.1 var(--mono); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.unit .v small { font-size: .5em; color: var(--ink-2); margin-left: 4px; letter-spacing: 0; }
+.unit .k { font-size: 14px; color: var(--ink-2); margin-top: 4px; }
+
+/* Sections */
+section { padding: 64px 0 8px; }
+h2 { font: 700 clamp(28px, 3.6vw, 40px)/1.12 var(--display); letter-spacing: -.025em; margin: 8px 0 14px; }
+h3 { font: 650 20px/1.3 var(--display); margin: 26px 0 6px; letter-spacing: -.01em; }
+.intro { color: var(--ink-2); max-width: 44em; margin: 0 0 8px; }
+
+.feature { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px 44px; align-items: center; padding: 34px 0; border-top: 1px solid var(--line); }
+.feature:first-of-type { border-top: 0; }
+@media (min-width: 900px) {
+  .feature { grid-template-columns: 1fr 1.25fr; }
+  .feature.flip { grid-template-columns: 1.25fr 1fr; }
+  .feature.flip .text { order: 2; }
+}
+.feature .text p { margin: 0 0 12px; }
+.feature ul { margin: 6px 0 0; padding-left: 20px; }
+.feature li { margin: 3px 0; }
+.feature li::marker { color: var(--accent); }
+figure { margin: 0; }
+.frame { border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); background: #2b3a33; }
+figcaption { font-size: 14px; color: var(--ink-2); margin-top: 8px; }
+.pair { display: grid; gap: 14px; }
+@media (min-width: 560px) { .pair { grid-template-columns: 1fr 1fr; } }
+.devices-row { display: flex; gap: 18px; align-items: flex-end; justify-content: center; flex-wrap: wrap; padding: 10px 0; }
+.device { border-radius: 26px; overflow: hidden; background: #000; box-shadow: var(--shadow); border: 6px solid #0b0b0b; }
+.device.phone { width: min(230px, 46vw); }
+.device.watch { width: min(150px, 34vw); border-radius: 30px; border-width: 8px; }
+.device.wide { width: min(460px, 92vw); border-radius: 22px; }
+
+/* Gallery + CSS lightbox */
+.gallery { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-top: 22px; }
+.gallery a { display: block; border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); background: #2b3a33; }
+.gallery img { width: 100%; aspect-ratio: 1600 / 952; object-fit: cover; transition: transform .25s ease; }
+.gallery a:hover img { transform: scale(1.02); }
+@media (prefers-reduced-motion: reduce) { .gallery img { transition: none; } }
+.lb { display: none; position: fixed; inset: 0; z-index: 50; background: rgb(8 12 10 / .92); padding: 56px 16px 24px; flex-direction: column; align-items: center; justify-content: center; }
+.lb:target { display: flex; }
+.lb img { max-height: calc(100vh - 150px); width: auto; border-radius: 8px; }
+.lb p { color: #e9e3d8; font-size: 15px; margin: 12px 0 0; text-align: center; max-width: 60em; }
+.lb nav { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; justify-content: space-between; gap: 12px; }
+.lb nav a { color: #f5efe4; text-decoration: none; background: rgb(255 255 255 / .1); border-radius: 8px; padding: 7px 13px; font-size: 15px; }
+.lb nav a:hover { background: rgb(255 255 255 / .2); }
+.lb nav span { display: flex; gap: 8px; }
+
+/* Install, lists, cards */
+.cols { display: grid; gap: 28px; }
+@media (min-width: 900px) { .cols { grid-template-columns: 1fr 1fr; gap: 48px; } }
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 14px 0 0; }
+ol.steps li { counter-increment: s; position: relative; padding: 0 0 18px 48px; }
+ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-fill); color: var(--accent-ink); font: 650 15px/32px var(--mono); text-align: center; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; }
+.card h3 { margin-top: 4px; }
+dl.req-list { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 10px 0 0; }
+dl.req-list dt { color: var(--ink-2); }
+dl.req-list dd { margin: 0; }
+kbd { font: 600 .85em var(--mono); background: var(--bg-2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; }
+code { font: .9em var(--mono); background: var(--bg-2); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+ul.plain { padding-left: 20px; margin: 8px 0 0; }
+ul.plain li { margin: 6px 0; }
+ul.plain li::marker { color: var(--accent); }
+
+footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--ink-2); font-size: 14px; }
+footer p { margin: 6px 0; max-width: 60em; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="./"><img src="icon-192.png" width="30" height="30" alt="">Open Rider</a>
+    <nav class="main" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#gallery">Screenshots</a>
+      <a href="#install">Install</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#status">Status</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap hero">
+  <p class="label">Indoor cycling · <b>macOS</b></p>
+  <h1>Ride outside, from the living room.</h1>
+  <p class="lede">Open Rider is a native Mac app for your smart trainer. Ride through a 3D world that answers your power, follow a structured workout in ERG, or turn your own GPX file into a road with real terrain. No account, no subscription, no cloud: it all runs on your Mac.</p>
+  <div class="cta">
+    <a class="btn" href="https://github.com/markkampstra/open-rider/releases/latest">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+      Download for Mac
+    </a>
+    <a class="btn-quiet" href="#install">How to install →</a>
+  </div>
+  <p class="req">Version 0.1.0 · macOS 14 Sonoma or later · Apple Silicon</p>
+  <p class="notice">The download is <code>Open-Rider-0.1.0-arm64.dmg</code> (about 200 MB) on the GitHub Releases page. The source repository is private at the moment, so that page only opens for people who have been given access.</p>
+  <figure class="shot-hero">
+    <img src="img/hero-chase-view.jpg" srcset="img/thumb/hero-chase-view.jpg 800w, img/hero-chase-view.jpg 1600w" sizes="(min-width: 1180px) 1120px, 100vw" width="1600" height="952" fetchpriority="high" alt="A rider in a blue jersey on a country road towards a wooded hill, late afternoon. The HUD shows 229 W, 116 rpm, 142 bpm and 35.5 km/h, ride totals on the left, a minimap on the right and the climb profile at the bottom.">
+  </figure>
+</div>
+
+<div class="wrap" aria-hidden="true">
+  <svg class="profile" viewBox="0 0 1000 56" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="g" x1="0" x2="1">
+        <stop offset="0" stop-color="#4f86c6"/><stop offset=".22" stop-color="#4f86c6"/>
+        <stop offset=".34" stop-color="#e6b422"/><stop offset=".5" stop-color="#ef8a3a"/>
+        <stop offset=".58" stop-color="#e6b422"/><stop offset=".66" stop-color="#4f86c6"/>
+        <stop offset="1" stop-color="#4f86c6"/>
+      </linearGradient>
+      <linearGradient id="gf" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#ef9a4f" stop-opacity=".22"/><stop offset="1" stop-color="#ef9a4f" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 48 L140 48 L230 46 L320 34 L380 31 L430 32 L520 14 L570 12 L610 14 L700 30 L800 42 L880 47 L1000 47 L1000 56 L0 56 Z" fill="url(#gf)"/>
+    <path d="M0 48 L140 48 L230 46 L320 34 L380 31 L430 32 L520 14 L570 12 L610 14 L700 30 L800 42 L880 47 L1000 47" fill="none" stroke="url(#g)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+  </svg>
+  <div class="unit">
+    <div><div class="v">24<small>gears</small></div><div class="k">Virtual shifting, by Zwift Click or keyboard</div></div>
+    <div><div class="v">9<small>workouts</small></div><div class="k">Built in, plus your own JSON and .zwo files</div></div>
+    <div><div class="v">5<small>slots</small></div><div class="k">Trainer, power, cadence, heart rate, shifter</div></div>
+    <div><div class="v">0<small>accounts</small></div><div class="k">Nothing to sign up for; rides stay on your Mac</div></div>
+  </div>
+</div>
+
+<section id="features" class="wrap" aria-labelledby="features-h">
+  <p class="label">Features</p>
+  <h2 id="features-h">Everything a training ride needs, nothing it does not</h2>
+
+  <div class="feature">
+    <div class="text">
+      <p class="label"><b>01</b> · Ride</p>
+      <h3>A world that answers your power</h3>
+      <p>Trees, heath, fields and villages along the road, with shadows that follow the time of day and trees that sway in the wind. The trainer gets harder on the climbs and lets go on the descents; your speed comes from your power, your weight and the road.</p>
+      <ul>
+        <li>Chase camera, first person with a live head unit, side, front, drone and cinematic views</li>
+        <li>A clear HUD: power zones, heart rate, climb ahead, minimap, 2-minute power</li>
+        <li>A built-in 10 km loop with a 4.3 km climb, ready without any download</li>
+      </ul>
+    </div>
+    <figure>
+      <div class="frame"><img src="img/thumb/first-person-head-unit.jpg" srcset="img/thumb/first-person-head-unit.jpg 800w, img/first-person-head-unit.jpg 1600w" sizes="(min-width: 900px) 600px, 100vw" width="1600" height="952" loading="lazy" decoding="async" alt="First-person view down a straight country road: handlebars and a head unit showing speed, power, heart rate and cadence, the climb profile at the top, and the trainer card with gear 15 of 24."></div>
+      <figcaption>First person, with the head unit on the bars.</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature flip">
+    <div class="text">
+      <p class="label"><b>02</b> · Routes</p>
+      <h3>Your own roads, from a GPX file</h3>
+      <p>Drop a GPX file in the routes folder and Open Rider builds the road from it: OpenStreetMap roads, cycle paths, buildings, woods and land use, on elevation from the Dutch AHN lidar model in the Netherlands and open terrain tiles elsewhere.</p>
+      <ul>
+        <li>Ride the whole route or just a section; climbs are detected and offered as one-click choices</li>
+        <li>A ghost replays the ride the GPX was recorded from</li>
+        <li>Downloaded data is cached; a route can be prepared from the cache only</li>
+      </ul>
+    </div>
+    <figure>
+      <div class="pair">
+        <div class="frame"><img src="img/thumb/scenery-village.jpg" width="800" height="476" loading="lazy" decoding="async" alt="A rider on a village street between brick houses with tiled roofs, built from OpenStreetMap building outlines."></div>
+        <div class="frame"><img src="img/thumb/scenery-woodland-cycle-path.jpg" width="800" height="476" loading="lazy" decoding="async" alt="A rider on a red cycle path through open woodland with tall pines and birches."></div>
+      </div>
+      <figcaption>A GPX route in the Netherlands: a village and a woodland cycle path (HUD hidden).</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature">
+    <div class="text">
+      <p class="label"><b>03</b> · Training</p>
+      <h3>Structured workouts, in ERG or on the road</h3>
+      <p>Pick one of nine built-in workouts, from a 10-minute demo to a ramp test, or bring your own as JSON or Zwift <code>.zwo</code>. In ERG the trainer holds the target at any cadence; switch to slope and the workout guides you while the road sets the resistance.</p>
+      <ul>
+        <li>Intensity up or down in steps of 1 or 5 %, skip a segment with <kbd>Tab</kbd></li>
+        <li>When a section ends mid-workout, the ride loops back and the workout carries on</li>
+        <li>The Summary scores every segment: time in target, average power, TSS</li>
+      </ul>
+    </div>
+    <figure>
+      <div class="frame"><img src="img/thumb/workout-erg.jpg" srcset="img/thumb/workout-erg.jpg 800w, img/workout-erg.jpg 1600w" sizes="(min-width: 900px) 600px, 100vw" width="1600" height="952" loading="lazy" decoding="async" alt="A sweet-spot workout during a climb in warm evening light: the workout panel shows Sweet spot 1/3, target 225 W, 11:39 left in the segment and the profile of the three intervals; the trainer card says ERG 225 W."></div>
+      <figcaption>Sweet Spot 3×12 in ERG, on the climb.</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature flip">
+    <div class="text">
+      <p class="label"><b>04</b> · Devices</p>
+      <h3>Trainers, sensors and virtual shifting</h3>
+      <p>Pair an FTMS smart trainer for slope simulation and ERG, plus a power meter, cadence sensor or heart-rate strap that override the trainer's own values. Drops reconnect by themselves and the ride goes on.</p>
+      <p>Virtual shifting gives you 24 gears, as on Zwift, on any FTMS trainer: shift with a Zwift Click, or with the <kbd>,</kbd> and <kbd>.</kbd> keys. The trainer feels each gear like the real bike would.</p>
+      <p>No hardware yet? The simulator source pairs a virtual trainer, strap and shifter, so you can try everything.</p>
+    </div>
+    <figure>
+      <div class="frame"><img src="img/thumb/devices-panel.jpg" srcset="img/thumb/devices-panel.jpg 800w, img/devices-panel.jpg 1600w" sizes="(min-width: 900px) 600px, 100vw" width="1600" height="952" loading="lazy" decoding="async" alt="The Devices panel with simulated devices: a controllable trainer, a power meter, a cadence sensor, a heart-rate strap and a Click shifter, all connected with signal and battery, plus the trainer's capabilities and a passed control test."></div>
+      <figcaption>The Devices panel, here with the simulator's devices.</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature">
+    <div class="text">
+      <p class="label"><b>05</b> · Your rides</p>
+      <h3>Kept on your Mac, sent where you choose</h3>
+      <p>Every ride is saved as a TCX and a Garmin FIT file, with a ride photo taken at the scenic moment. The Rides screen lists them all with their totals and status.</p>
+      <ul>
+        <li><strong>Strava</strong>: upload as a Virtual Ride, by hand or after every ride, through your own Strava API application; never twice</li>
+        <li><strong>Garmin Connect</strong>: Open Rider prepares the FIT file and opens Garmin's import page; you drop it in (no password asked, ever)</li>
+        <li>Reveal in Finder, or move a ride to the Trash</li>
+      </ul>
+    </div>
+    <figure>
+      <div class="frame"><img src="img/thumb/rides-history-strava.jpg" srcset="img/thumb/rides-history-strava.jpg 800w, img/rides-history-strava.jpg 1600w" sizes="(min-width: 900px) 600px, 100vw" width="1600" height="952" loading="lazy" decoding="async" alt="The Rides screen with eight test rides and their Strava status; the selected ride shows its photo, totals, Uploaded to Strava as a Virtual Ride, and Export for Garmin Connect."></div>
+      <figcaption>Ride history with Strava and Garmin Connect (synthetic test rides, mock Strava server).</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature flip">
+    <div class="text">
+      <p class="label"><b>06</b> · Companions</p>
+      <h3>iPhone on the bars, Watch on the wrist</h3>
+      <p>The Open Rider Remote app puts the controls within reach: ERG watts or difficulty, workout intensity and skip, gears, pause, camera and a screenshot, with the live numbers beside them. Pairing uses a 6-digit code shown on the Mac.</p>
+      <p>The Apple Watch app works through the iPhone: live power, heart rate and the workout countdown, gears and pause, the Digital Crown for the main value, and optionally your heart rate from the watch as the ride's heart-rate source.</p>
+      <p>Both are installed from Xcode with a free Apple ID; see the <a href="https://github.com/markkampstra/open-rider/blob/main/ios/README.md">install guide</a> in the repository.</p>
+    </div>
+    <figure>
+      <div class="devices-row">
+        <div class="device phone"><img src="img/iphone-remote-ride.jpg" width="460" height="900" loading="lazy" decoding="async" alt="Open Rider Remote on an iPhone during a workout: power 134 W, target 132 W, cadence, heart rate, speed, distance, Workout ERG and Slope buttons, intensity 104 %, gear 13 of 24, Pause and End."></div>
+        <div class="device watch"><img src="img/apple-watch-live.jpg" width="374" height="446" loading="lazy" decoding="async" alt="Apple Watch live page: workout ERG, 132 W against a 133 W target, 88 bpm, 90 rpm, the warm-up segment with 1:44 to go."></div>
+        <div class="device watch"><img src="img/apple-watch-controls.jpg" width="374" height="446" loading="lazy" decoding="async" alt="Apple Watch controls: easier and harder gear, workout intensity minus and plus one, and Pause."></div>
+      </div>
+      <figcaption>The iPhone and Watch apps (simulator screenshots).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="gallery" class="wrap" aria-labelledby="gallery-h">
+  <p class="label">Screenshots</p>
+  <h2 id="gallery-h">Gallery</h2>
+  <p class="intro">Taken in the app at the Ultra graphics preset. Select an image to see it larger.</p>
+  <div class="gallery">
+    <a href="#shot-1"><img src="img/thumb/hero-chase-view.jpg" width="800" height="476" loading="lazy" decoding="async" alt="Chase view on the built-in loop, late afternoon"></a>
+    <a href="#shot-2"><img src="img/thumb/workout-erg.jpg" width="800" height="476" loading="lazy" decoding="async" alt="A workout in ERG on the climb"></a>
+    <a href="#shot-3"><img src="img/thumb/virtual-shifting-hud.jpg" width="800" height="476" loading="lazy" decoding="async" alt="Virtual shifting: gear 15 of 24 on the HUD"></a>
+    <a href="#shot-4"><img src="img/thumb/first-person-head-unit.jpg" width="800" height="476" loading="lazy" decoding="async" alt="First-person view with the head unit"></a>
+    <a href="#shot-5"><img src="img/thumb/scenery-heath.jpg" width="800" height="476" loading="lazy" decoding="async" alt="Heath on a GPX route in the Netherlands"></a>
+    <a href="#shot-6"><img src="img/thumb/scenery-village.jpg" width="800" height="476" loading="lazy" decoding="async" alt="A village on a GPX route in the Netherlands"></a>
+    <a href="#shot-7"><img src="img/thumb/scenery-woodland-cycle-path.jpg" width="800" height="476" loading="lazy" decoding="async" alt="A woodland cycle path on a GPX route in the Netherlands"></a>
+    <a href="#shot-8"><img src="img/thumb/world-from-above.jpg" width="800" height="476" loading="lazy" decoding="async" alt="The drone camera above the road"></a>
+    <a href="#shot-9"><img src="img/thumb/setup-screen.jpg" width="800" height="476" loading="lazy" decoding="async" alt="The Setup screen"></a>
+    <a href="#shot-10"><img src="img/thumb/devices-panel.jpg" width="800" height="476" loading="lazy" decoding="async" alt="The Devices panel"></a>
+    <a href="#shot-11"><img src="img/thumb/ride-summary.jpg" width="800" height="476" loading="lazy" decoding="async" alt="The ride Summary after a workout"></a>
+    <a href="#shot-12"><img src="img/thumb/rides-history-strava.jpg" width="800" height="476" loading="lazy" decoding="async" alt="The Rides screen"></a>
+  </div>
+</section>
+
+<section id="install" class="wrap" aria-labelledby="install-h">
+  <p class="label">Install</p>
+  <h2 id="install-h">Getting started</h2>
+  <div class="cols">
+    <div>
+      <ol class="steps">
+        <li><strong>Download</strong> <code>Open-Rider-0.1.0-arm64.dmg</code> from the <a href="https://github.com/markkampstra/open-rider/releases/latest">Releases page</a> (needs access while the repository is private), open it and drag Open Rider onto Applications. The release lists the file's SHA-256 if you want to check it.</li>
+        <li><strong>Open it the first time.</strong> Open Rider is not signed with an Apple Developer ID and not notarised, so Gatekeeper rejects it and macOS will not open it with a double-click. Open it once and click <em>Done</em> in the message that macOS cannot verify the app. Then go to <em>System Settings → Privacy &amp; Security</em>, scroll to the message about Open Rider, click <em>Open Anyway</em> and confirm. You only do this once. (On macOS 14 you can instead Control-click the app and choose <em>Open</em>; macOS 15 and later removed that shortcut.)</li>
+        <li><strong>Allow Bluetooth</strong> when macOS asks, after you choose the Bluetooth source; that is how Open Rider finds your trainer and sensors. If you switch on the iPhone remote, also allow the local network.</li>
+        <li><strong>Pair and ride.</strong> Wake your trainer and sensors, press <em>Pair devices…</em> (or <kbd>D</kbd>), press <em>Use</em> next to each device, then <em>Start ride</em>. Or keep the Simulator source and ride straight away.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Requirements</h3>
+        <dl class="req-list">
+          <dt>macOS</dt><dd>14 Sonoma or later</dd>
+          <dt>Mac</dt><dd>Apple Silicon (M1 or later). The release binary is arm64 only; there is no Intel download (a build from source is possible but untested).</dd>
+          <dt>Trainer</dt><dd>Any Bluetooth smart trainer with FTMS (Fitness Machine Service) for slope and ERG; optional power meter, cadence sensor, heart-rate strap, Zwift Click</dd>
+          <dt>iPhone</dt><dd>iOS 17 or later, optional</dd>
+          <dt>Watch</dt><dd>watchOS 10 or later, optional, works through the iPhone app</dd>
+        </dl>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Keys worth knowing</h3>
+        <p style="margin:6px 0 0"><kbd>Space</kbd> pause · <kbd>C</kbd> camera · <kbd>H</kbd> HUD · <kbd>,</kbd> <kbd>.</kbd> gears · <kbd>↑</kbd> <kbd>↓</kbd> power or intensity · <kbd>Tab</kbd> skip segment · <kbd>D</kbd> devices · <kbd>Esc</kbd> finish</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="privacy" class="wrap" aria-labelledby="privacy-h">
+  <p class="label">Privacy</p>
+  <h2 id="privacy-h">Your rides stay on your Mac</h2>
+  <div class="cols">
+    <ul class="plain">
+      <li><strong>No account, no analytics, no telemetry.</strong> Rides, photos, ride history, settings and paired devices are files in your own folders (<code>~/Documents/OpenRider</code> and <code>~/Library/Application Support/OpenRider</code>).</li>
+      <li><strong>Strava, only if you connect it.</strong> You use your own Strava API application. Open Rider asks only for permission to upload, and sends a ride's TCX file (time, distance, altitude, power, cadence, heart rate and positions), its name and a short description when you upload it, or after each ride if you turn that on. Keys and tokens are kept in the macOS Keychain. Disconnect revokes access.</li>
+      <li><strong>Garmin Connect: nothing is sent.</strong> Open Rider shows the FIT file in Finder and opens Garmin's import page in your browser; you upload it yourself.</li>
+    </ul>
+    <ul class="plain">
+      <li><strong>Map data, when you prepare a GPX route.</strong> Open Rider downloads OpenStreetMap data (through the public Overpass API) and elevation (AHN from PDOK in the Netherlands, open Terrain Tiles on Amazon Web Services elsewhere) for the area around the route. Those servers see the bounding boxes and tiles requested and your IP address, not your GPX file. Downloads are cached; the built-in loop needs none.</li>
+      <li><strong>iPhone remote: off by default, local network only.</strong> Phones pair with a code; the Mac never sends Strava data, file paths or settings. The traffic is not encrypted yet, so use it on your own Wi-Fi.</li>
+      <li><strong>This website</strong> is a static page with no cookies, no analytics and no requests to other sites. It is hosted on GitHub Pages, which keeps its own server logs.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="status" class="wrap" aria-labelledby="status-h">
+  <p class="label">Status</p>
+  <h2 id="status-h">Early, honest, and improving</h2>
+  <p class="intro">Open Rider 0.1.0 is an early version. It does the job on a trainer today, but expect rough edges, and things that have not been tried on every kind of hardware.</p>
+  <div class="cols">
+    <ul class="plain">
+      <li><strong>Not notarised.</strong> Without a paid Apple developer account the app cannot be notarised, hence the Gatekeeper step above.</li>
+      <li><strong>Companions need Xcode.</strong> The iPhone and Watch apps are not in the App Store. A free Apple ID signs them for 7 days at a time, after which you run them from Xcode again. The Watch app has been confirmed on a real watch; the iPhone app's own screens have mostly been checked in the simulator so far.</li>
+      <li><strong>Virtual shifting</strong> works on any FTMS trainer through slope simulation and has been confirmed with a real Zwift Click. The Click v2 is experimental. The Zwift Hub's own proprietary gear command is not used.</li>
+    </ul>
+    <ul class="plain">
+      <li><strong>Strava</strong> needs your own (free) API application, set up once. Strava's API cannot attach the ride photo; drag it onto the activity yourself.</li>
+      <li><strong>Garmin Connect</strong> has no upload Open Rider can use, so you import the FIT file on Garmin's website.</li>
+      <li><strong>GPX worlds</strong> are generated from map data: roads, buildings and vegetation are approximations, and elevation is best where the Dutch AHN model covers it. Preparing a route the first time takes a while.</li>
+      <li><strong>Apple Silicon only</strong> for the download; macOS only, there is no Windows or Linux version.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="credits" class="wrap" aria-labelledby="credits-h">
+  <p class="label">Credits</p>
+  <h2 id="credits-h">Data and licences</h2>
+  <div class="cols">
+    <ul class="plain">
+      <li>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, available under the Open Database Licence (ODbL 1.0).</li>
+      <li>Elevation in the Netherlands: AHN (Actueel Hoogtebestand Nederland), served by <a href="https://www.pdok.nl/">PDOK</a>.</li>
+      <li>Elevation elsewhere: Terrain Tiles on the AWS Registry of Open Data (Mapzen and Tilezen), compiled from SRTM, GMTED2010, ETOPO1 and other public sources.</li>
+      <li>Textures and plant and rock models: <a href="https://polyhaven.com/">Poly Haven</a>, CC0 1.0 (public domain). Trees, buildings and their textures are otherwise generated in code.</li>
+    </ul>
+    <ul class="plain">
+      <li>Fonts compiled into the app: Ubuntu Light (Ubuntu Font Licence 1.0), Hack (MIT and Bitstream Vera licence), Noto Emoji (SIL Open Font Licence 1.1) and an emoji icon font (MIT), from egui; Fira Mono (SIL Open Font Licence 1.1), from Bevy.</li>
+      <li>Open Rider is released under the MIT licence. It is built with Rust, <a href="https://bevyengine.org/">Bevy</a> and <a href="https://github.com/emilk/egui">egui</a> and other open-source crates under their own (permissive) licences; their texts ship inside the app.</li>
+      <li>This page uses no web fonts, scripts from elsewhere or trackers.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Open Rider</strong> · indoor cycling for macOS · version 0.1.0</p>
+    <p>Open Rider is an independent project and is not affiliated with, endorsed by or sponsored by Zwift, Strava, Garmin or Apple. Their names are used only to describe what Open Rider works with; all trademarks belong to their owners.</p>
+  </div>
+</footer>
+
+<!-- Lightbox views (CSS :target; a few lines of script add Esc and arrow keys). -->
+<div class="lb" id="shot-1" role="dialog" aria-modal="true" aria-label="Chase view">
+  <nav><a href="#gallery">✕ Close</a><span><a href="#shot-12" aria-label="Previous image">←</a><a href="#shot-2" aria-label="Next image">→</a></span></nav>
+  <img src="img/hero-chase-view.jpg" width="1600" height="952" loading="lazy" decoding="async" alt="A rider on a country road towards a wooded hill in late-afternoon light, with the full HUD.">
+  <p>Chase view on the built-in loop: power, cadence, heart rate and speed on top, totals left, minimap right, climb profile and 2-minute power below.</p>
+</div>
+<div class="lb" id="shot-2" role="dialog" aria-modal="true" aria-label="Workout in ERG">
+  <nav><a href="#gallery">✕ Close</a><span><a href="#shot-1" aria-label="Previous image">←</a><a href="#shot-3" aria-label="Next image">→</a></span></nav>
+  <img src="img/workout-erg.jpg" width="1600" height="952" loading="lazy" decoding="async" alt="A sweet-spot workout on a climb with the workout panel, target and time left.">
+  <p>A workout in ERG: the current segment, the target and the time left, with the whole workout below.</p>
+</div>
+<div class="lb" id="shot-3" role="dialog" aria-modal="true" aria-label="Virtual shifting">
+  <nav><a href="#gallery">✕ Close</a><span><a href="#shot-2" aria-label="Previous image">←</a><a href="#shot-4" aria-label="Next image">→</a></span></nav>
+  <img src="img/virtual-shifting-hud.jpg" width="1600" height="952" loading="lazy" decoding="async" alt="Riding downhill on a tree-lined road; the trainer card shows gear 15 of 24, ratio 3.03.">
+  <p>Virtual shifting: the trainer card shows the gear, its ratio and a cassette bar.</p>
+</div>
+<div class="lb" id="shot-4" role="dialog" aria-modal="true" aria-label="First person">
+  <nav><a href="#gallery">✕ Close</a><span><a href="#shot-3" aria-label="Previous image">←</a><a href="#shot-5" aria-label="Next image">→</a></span></nav>
+  <img src="img/first-person-head-unit.jpg" width="1600" height="952" loading="lazy" decoding="async" alt="First-person view with handlebars and a head unit.">
+  <p>First person, with a live head unit on the handlebars and a reduced HUD.</p>
+</div>
+<div class="lb" id="shot-5" role="dialog" aria-modal="true" aria-label="Heath">
+  <nav><a href="#gallery">✕ Close</a><span><a href="#shot-4" aria-label="Previous image">←</a><a href="#shot-6" aria-label="Next image">→</a></span></nav>
+  <img src="img/scenery-heath.jpg" width="1600" height="952" loading="lazy" decoding="async" alt="A rider on a straight road across heath with scattered pines and a red cycle path alongside.">
+  <p>Heath on a GPX route in the Netherlands, HUD hidden.</p>
+</div>
+<div class="lb" id="shot-6" role="dialog" aria-modal="true" aria-label="Village">
+  <nav><a href="#gallery">✕ Close</a><span><a href="#shot-5" aria-label="Previous image">←</a><a href="#shot-7" aria-label="Next image">→</a></span></nav>
+  <img src="img/scenery-village.jpg" width="1600" height="952" loading="lazy" decoding="async" alt="A rider on a village street between brick houses.">
+  <p>A village on a GPX route in the Netherlands, with the ghost rider ahead. HUD hidden.</p>
+</div>
+<div class="lb" id="shot-7" role="dialog" aria-modal="true" aria-label="Woodland cycle path">
+  <nav><a href="#gallery">✕ Close</a><span><a href="#shot-6" aria-label="Previous image">←</a><a href="#shot-8" aria-label="Next image">→</a></span></nav>
+  <img src="img/scenery-woodland-cycle-path.jpg" width="1600" height="952" loading="lazy" decoding="async" alt="A rider on a red cycle path through open woodland.">
+  <p>A cycle path through woodland on a GPX route in the Netherlands. HUD hidden.</p>
+</div>
+<div class="lb" id="shot-8" role="dialog" aria-modal="true" aria-label="Drone view">
+  <nav><a href="#gallery">✕ Close</a><span><a href="#shot-7" aria-label="Previous image">←</a><a href="#shot-9" aria-label="Next image">→</a></span></nav>
+  <img src="img/world-from-above.jpg" width="1600" height="952" loading="lazy" decoding="async" alt="The drone camera looking down on the rider and the winding road between meadows and woods.">
+  <p>The drone camera over the built-in loop.</p>
+</div>
+<div class="lb" id="shot-9" role="dialog" aria-modal="true" aria-label="Setup screen">
+  <nav><a href="#gallery">✕ Close</a><span><a href="#shot-8" aria-label="Previous image">←</a><a href="#shot-10" aria-label="Next image">→</a></span></nav>
+  <img src="img/setup-screen.jpg" width="1600" height="952" loading="lazy" decoding="async" alt="The Setup screen: source, route and ride section with the climb profile, rider settings, devices, Strava, iPhone remote and Rides cards.">
+  <p>The Setup screen: source, route and section, rider, devices, Strava, iPhone remote and rides.</p>
+</div>
+<div class="lb" id="shot-10" role="dialog" aria-modal="true" aria-label="Devices panel">
+  <nav><a href="#gallery">✕ Close</a><span><a href="#shot-9" aria-label="Previous image">←</a><a href="#shot-11" aria-label="Next image">→</a></span></nav>
+  <img src="img/devices-panel.jpg" width="1600" height="952" loading="lazy" decoding="async" alt="The Devices panel with five connected simulated devices.">
+  <p>The Devices panel with the simulator's trainer, power meter, cadence sensor, heart-rate strap and shifter.</p>
+</div>
+<div class="lb" id="shot-11" role="dialog" aria-modal="true" aria-label="Summary">
+  <nav><a href="#gallery">✕ Close</a><span><a href="#shot-10" aria-label="Previous image">←</a><a href="#shot-12" aria-label="Next image">→</a></span></nav>
+  <img src="img/ride-summary.jpg" width="1600" height="952" loading="lazy" decoding="async" alt="The ride Summary: totals, the workout table with time in target per segment, Garmin Connect export, the Strava card and the ride photo.">
+  <p>The Summary after a short demo workout: totals, every segment scored, the ride photo, Strava and Garmin Connect.</p>
+</div>
+<div class="lb" id="shot-12" role="dialog" aria-modal="true" aria-label="Rides screen">
+  <nav><a href="#gallery">✕ Close</a><span><a href="#shot-11" aria-label="Previous image">←</a><a href="#shot-1" aria-label="Next image">→</a></span></nav>
+  <img src="img/rides-history-strava.jpg" width="1600" height="952" loading="lazy" decoding="async" alt="The Rides screen with a list of rides and the details of one uploaded to Strava.">
+  <p>The Rides screen (synthetic test rides, mock Strava server).</p>
+</div>
+
+<script>
+document.addEventListener('keydown', function (e) {
+  var m = /^#shot-(\d+)$/.exec(location.hash);
+  if (!m) return;
+  var n = +m[1], total = 12;
+  if (e.key === 'Escape') { e.preventDefault(); location.hash = 'gallery'; }
+  else if (e.key === 'ArrowRight') { location.hash = 'shot-' + (n % total + 1); }
+  else if (e.key === 'ArrowLeft') { location.hash = 'shot-' + ((n + total - 2) % total + 1); }
+});
+</script>
+</body>
+</html>
